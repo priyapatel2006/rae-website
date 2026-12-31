@@ -1,0 +1,42 @@
+# master  -> live site at the root of GitHub Pages
+# develop -> development site at /develop
+# Both are kept on the gh-pages branch, which GitHub Pages serves.
+name: Deploy
+
+on:
+  push:
+    branches: [master, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: deploy-${{ github.ref_name }}
+
+jobs:
+  deploy:
+    if: github.ref_name == 'master' || github.ref_name == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TARGET: ${{ github.ref_name == 'master' && 'live' || 'develop' }}
+      REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Work out the site's folder
+        run: |
+          base="/${GITHUB_REPOSITORY#*/}"
+          # A custom domain or a <owner>.github.io repo is served from the root.
+          if [[ "$base" == *.github.io ]] || { git fetch --depth 1 origin gh-pages && git cat-file -e FETCH_HEAD:CNAME; } 2>/dev/null; then
+            base=""
+          fi
+          if [ "$TARGET" = develop ]; then base="$base/develop"; fi
+          echo "NEXT_PUBLIC_BASE_PATH=$base" >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: bash scripts/publish-pages.sh "$TARGET"

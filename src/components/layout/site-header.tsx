@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { NAV_LINKS, RESERVE_HREF } from "@/lib/links";
+import { withBase } from "@/lib/with-base";
 import { Logo } from "./logo";
 
 /** True once past the hero while scrolling up; false while scrolling down. */
@@ -54,7 +55,10 @@ export function SiteHeader() {
           onClick={() => menu.current?.showModal()}
           className="absolute left-3 flex size-11 items-center justify-center lg:hidden"
         >
-          <span className="h-3.5 w-4 bg-current mask-[url(/icons/menu.svg)] mask-size-[100%_100%]" />
+          <span
+            className="h-3.5 w-4 bg-current mask-size-[100%_100%]"
+            style={{ maskImage: `url(${withBase("/icons/menu.svg")})` }}
+          />
         </button>
         <Logo className="w-[92px] lg:w-[110px] xl:w-[153px]" />
         <nav
@@ -81,7 +85,13 @@ export function SiteHeader() {
         onClick={() => menu.current?.showModal()}
         className="absolute left-3 top-[22px] flex size-11 items-center justify-center lg:hidden"
       >
-        <Image unoptimized src="/icons/menu.svg" alt="" width={16} height={14} />
+        <Image
+          unoptimized
+          src={withBase("/icons/menu.svg")}
+          alt=""
+          width={16}
+          height={14}
+        />
       </button>
 
       <Logo className="mx-auto mt-7 w-[92px] lg:mt-[81px] lg:w-[216px]" />

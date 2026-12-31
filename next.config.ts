@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: "export",
   // Writes `/stay` as `stay/index.html`, which every static host can serve.
   trailingSlash: true,
+  // Set by the Deploy workflow; empty when the site is served from the root.
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   images: {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",

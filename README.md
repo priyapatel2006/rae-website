@@ -14,6 +14,20 @@ Static website built with Next.js and Tailwind CSS.
 To publish, upload the contents of `out/` to any static host. No Node.js server
 is needed. To check it locally first, run `npx serve out`.
 
+## Deployment
+
+Pushing to GitHub publishes the site through `.github/workflows/deploy.yml`:
+
+| Branch    | Site                          |
+| --------- | ----------------------------- |
+| `master`  | Live, at the site root        |
+| `develop` | Development, at `/develop/` |
+
+Both are stored on the `gh-pages` branch, which is generated; do not edit it.
+One-time setup: in the GitHub repo, open Settings → Pages and choose "Deploy
+from a branch", `gh-pages`, `/ (root)`. After adding a custom domain, run the
+workflow again for both branches so that paths are rebuilt for it.
+
 ## Folders
 
 ```
@@ -28,7 +42,7 @@ src/
 public/
   icons/        Logo and icons
   images/       Generated from src/assets/images, not committed
-scripts/        Photo resizing
+scripts/        Photo resizing and publishing
 ```
 
 Each page keeps its own code in its `page.tsx`. Only parts that several pages

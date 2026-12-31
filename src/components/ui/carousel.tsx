@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { withBase } from "@/lib/with-base";
 import { ProgressBar } from "./progress-bar";
 
 /** Scroll offset at which `slide` rests, following its CSS snap alignment. */
@@ -153,7 +154,7 @@ export function Carousel({
             >
               <Image
                 unoptimized
-                src="/icons/chevron.svg"
+                src={withBase("/icons/chevron.svg")}
                 alt=""
                 width={20}
                 height={17}
@@ -169,7 +170,7 @@ export function Carousel({
             >
               <Image
                 unoptimized
-                src="/icons/chevron.svg"
+                src={withBase("/icons/chevron.svg")}
                 alt=""
                 width={20}
                 height={17}

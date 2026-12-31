@@ -5,6 +5,7 @@ import {
   RESERVATIONS_EMAIL,
   RESERVE_HREF,
 } from "@/lib/links";
+import { withBase } from "@/lib/with-base";
 
 const RESOURCES = ["Hotel policy", "Privacy policy", "Terms & conditions"];
 const HOTELS = ["Zhiwaling Heritage", "Ascent by Zhiwaling", "RAÉ by Zhiwaling"];
@@ -108,7 +109,7 @@ export function SiteFooter() {
           <div className="flex items-center justify-between lg:w-[421px]">
             <Image
               unoptimized
-              src="/icons/footer-mark.svg"
+              src={withBase("/icons/footer-mark.svg")}
               alt=""
               width={123}
               height={28}
@@ -117,7 +118,7 @@ export function SiteFooter() {
               <a href={PENDING_HREF} aria-label="Facebook">
                 <Image
                   unoptimized
-                  src="/icons/facebook.svg"
+                  src={withBase("/icons/facebook.svg")}
                   alt=""
                   width={12}
                   height={19}
@@ -126,7 +127,7 @@ export function SiteFooter() {
               <a href={PENDING_HREF} aria-label="Instagram">
                 <Image
                   unoptimized
-                  src="/icons/instagram.svg"
+                  src={withBase("/icons/instagram.svg")}
                   alt=""
                   width={20}
                   height={20}
@@ -135,7 +136,7 @@ export function SiteFooter() {
               <a href={PENDING_HREF} aria-label="LinkedIn">
                 <Image
                   unoptimized
-                  src="/icons/linkedin.png"
+                  src={withBase("/icons/linkedin.png")}
                   alt=""
                   width={21}
                   height={20}
