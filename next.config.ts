@@ -1,12 +1,20 @@
 import type { NextConfig } from "next";
+import imageWidths from "./src/lib/image-widths.json";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Static site: `next build` writes plain HTML, CSS and JS to `out/`.
+  output: "export",
+  // Writes `/stay` as `stay/index.html`, which every static host can serve.
+  trailingSlash: true,
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: imageWidths,
+    imageSizes: [],
+  },
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
