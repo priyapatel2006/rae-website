@@ -28,6 +28,16 @@ One-time setup: in the GitHub repo, open Settings → Pages and choose "Deploy
 from a branch", `gh-pages`, `/ (root)`. After adding a custom domain, run the
 workflow again for both branches so that paths are rebuilt for it.
 
+## Making changes
+
+`master` and `develop` cannot be pushed to directly; a Husky hook, installed by
+`npm install`, stops it.
+
+1. Branch from `develop`: `git switch -c feature/<name> origin/develop --no-track`
+2. Push it: `git push -u origin feature/<name>`
+3. Open a pull request into `develop` and check the result at `/develop/`
+4. To go live, open a pull request from `develop` into `master`
+
 ## Folders
 
 ```
