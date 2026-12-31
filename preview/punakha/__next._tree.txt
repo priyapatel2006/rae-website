@@ -1,7 +1,0 @@
-:HL["/rae-website/preview/_next/static/chunks/3icn8ihq2ex79.css","style"]
-:HL["/rae-website/preview/_next/static/media/4cf231d25563e07b-s.p.2874ccu1_u7jf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/rae-website/preview/_next/static/media/afc1d24c623f4c0f-s.p.20g9nkyuy-bea.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/rae-website/preview/_next/static/media/hiragino_kaku_gothic_pro_w3_latin-s.p.0bzcrbqnaki65.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"punakha","h":96,"c":"$Q2"}]]
-0:{"b":"MIZVg6TNSpwzy2e_4eqrH","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
