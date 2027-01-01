@@ -88,14 +88,15 @@ export function ValleyPaths() {
   }, []);
 
   return (
-    <div className="relative mx-[6.2%] border-t border-foreground/45 lg:mx-[3.3%]">
+    // The frame must stay shorter than a row, or two photos show at rest.
+    <div className="relative mx-[6.2%] border-t border-foreground/45 [--frame:110px] [--row:max(190px,26svh)] lg:mx-[3.3%] lg:[--frame:min(var(--row)-48px,24vw)] lg:[--row:max(300px,36svh)]">
       <ul ref={list}>
         {PATHS.map(({ title, text, src, mobileSrc, alt }, index) => {
           const open = index === opened;
           return (
             <li
               key={title}
-              className="relative flex min-h-[max(190px,26svh)] flex-col justify-end border-b border-foreground/45 pb-4 lg:min-h-[max(300px,36svh)] lg:pb-5"
+              className="relative flex min-h-(--row) flex-col justify-end border-b border-foreground/45 pb-4 lg:pb-5"
             >
               <div
                 id={`path-${index}`}
@@ -111,7 +112,7 @@ export function ValleyPaths() {
                         src={src}
                         mobileSrc={mobileSrc}
                         alt={alt}
-                        sizes="(min-width: 64rem) 90vw, 190vw"
+                        sizes="(min-width: 64rem) 115vw, 190vw"
                       />
                     </div>
                     <p className="hidden flex-1 text-lg leading-[25px] lg:block">
@@ -176,7 +177,7 @@ export function ValleyPaths() {
         className="pointer-events-none absolute inset-y-4 right-6 lg:inset-y-5 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
       >
         <div
-          className={`sticky top-[calc(50svh-55px)] size-[110px] border border-foreground/45 bg-background p-1 transition-opacity duration-500 lg:top-[calc(50svh-8.8vw)] lg:size-[17.6vw] ${
+          className={`sticky top-[calc(50svh-var(--frame)/2)] size-(--frame) border border-foreground/45 bg-background p-1 transition-opacity duration-500 ${
             active === opened ? "opacity-0" : ""
           }`}
         >
@@ -191,7 +192,7 @@ export function ValleyPaths() {
                   src={src}
                   mobileSrc={mobileSrc}
                   alt=""
-                  sizes="(min-width: 64rem) 50vw, 390px"
+                  sizes="(min-width: 64rem) 100vw, 390px"
                 />
               </div>
             ))}
