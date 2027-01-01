@@ -12,7 +12,37 @@
   --font-heading: var(--font-hiragino), sans-serif;
 }
 
+/* Mobile slides shrink as they leave the centre of their carousel. */
+@utility focus-slide {
+  @supports (animation-timeline: view(inline)) {
+    @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+      margin-inline: -7px;
+      animation: focus-slide linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes focus-slide {
+  0%,
+  17% {
+    scale: 0.82;
+  }
+  50% {
+    scale: 1;
+  }
+  83%,
+  100% {
+    scale: 0.82;
+  }
+}
+
 @layer base {
+  /* Keep the page still behind a full-screen menu, photo or pop-up. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
   }

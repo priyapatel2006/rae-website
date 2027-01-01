@@ -28,7 +28,13 @@ function useStickyVisible(hero: RefObject<HTMLElement | null>) {
   return visible;
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  variant = "overlay",
+}: {
+  /** `overlay` sits on top of a hero photo, `light` sits above it. */
+  variant?: "overlay" | "light";
+}) {
+  const light = variant === "light";
   const hero = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const stickyVisible = useStickyVisible(hero);
@@ -42,7 +48,14 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header ref={hero} className="absolute inset-0 z-10 text-background">
+    <header
+      ref={hero}
+      className={
+        light
+          ? "relative z-10 flow-root h-[77px] lg:h-[199px]"
+          : "absolute inset-0 z-10 text-background"
+      }
+    >
       <div
         data-sticky-header
         inert={!stickyVisible}
@@ -92,21 +105,34 @@ export function SiteHeader() {
           alt=""
           width={16}
           height={14}
+          className={light ? "brightness-0" : ""}
         />
       </button>
 
-      <Logo className="mx-auto mt-7 w-[92px] lg:mt-[81px] lg:w-[216px]" />
+      <Logo
+        className={`mx-auto mt-7 w-[92px] ${
+          light ? "lg:mt-8 lg:w-[178px]" : "lg:mt-[81px] lg:w-[216px]"
+        }`}
+      />
 
       <a
         href={RESERVE_HREF}
-        className="absolute right-[4.9%] top-20 hidden h-[37px] w-[182px] items-center justify-center bg-foreground font-heading text-[15px] font-light tracking-[0.37em] lg:flex"
+        className={`absolute items-center justify-center bg-foreground font-heading font-light tracking-[0.37em] lg:flex lg:h-[37px] lg:text-[15px] ${
+          light
+            ? "right-[5.2%] top-[35px] flex h-5 w-[77px] text-[6.5px] text-background lg:right-[7.7%] lg:top-[51px] lg:w-[171px]"
+            : "right-[4.9%] top-20 hidden lg:w-[182px]"
+        }`}
       >
         RESERVE
       </a>
 
       <nav
         aria-label="Main"
-        className="absolute inset-x-0 bottom-0 hidden h-[61px] items-center justify-between bg-foreground/20 pl-[12.6%] pr-[9.9%] font-heading text-[15px] font-light lg:flex"
+        className={`absolute inset-x-0 bottom-0 hidden items-center justify-between font-heading text-[15px] font-light lg:flex ${
+          light
+            ? "h-[65px] border-y border-foreground pl-[11.8%] pr-[10.9%]"
+            : "h-[61px] bg-foreground/20 pl-[12.6%] pr-[9.9%]"
+        }`}
       >
         {NAV_LINKS.map(({ label, href }) => (
           <Link key={label} href={href} className="hover:underline">

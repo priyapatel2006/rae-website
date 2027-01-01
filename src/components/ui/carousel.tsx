@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   type ComponentProps,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
@@ -31,6 +32,7 @@ export function Carousel({
   className = "",
   initialIndex = 0,
   arrows = false,
+  arrowClassName = "",
   bar,
 }: {
   label: string;
@@ -39,10 +41,12 @@ export function Carousel({
   /** Slide to centre on load when the slides overflow. */
   initialIndex?: number;
   arrows?: boolean;
+  arrowClassName?: string;
   bar?: Omit<ComponentProps<typeof ProgressBar>, "progress" | "onPointerDown">;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const snapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const dragged = useRef(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -86,6 +90,7 @@ export function Carousel({
     const { signal } = controller;
 
     const onMove = (e: PointerEvent) => {
+      if (Math.abs(e.clientX - event.clientX) > 5) dragged.current = true;
       el.scrollLeft = offsetFor(e.clientX);
     };
     const onEnd = () => {
@@ -108,12 +113,21 @@ export function Carousel({
   };
 
   const dragSlides = (event: ReactPointerEvent<HTMLDivElement>) => {
+    dragged.current = false;
     // Touch already scrolls natively, and links must stay clickable.
     if (event.pointerType !== "mouse") return;
     if ((event.target as Element).closest("a")) return;
     const startX = event.clientX;
     const startLeft = event.currentTarget.scrollLeft;
     drag(event, (x) => startLeft + startX - x, 2);
+  };
+
+  /** Stops a drag that ends on a button from also clicking it. */
+  const blockDragClick = (event: ReactMouseEvent) => {
+    // Keyboard clicks have no detail and never follow a drag.
+    if (!dragged.current || event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   const dragBar = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -138,6 +152,7 @@ export function Carousel({
           ref={scroller}
           onScroll={onScroll}
           onPointerDown={dragSlides}
+          onClickCapture={blockDragClick}
           tabIndex={0}
           className={`relative flex cursor-grab snap-x active:cursor-grabbing snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
         >
@@ -150,7 +165,7 @@ export function Carousel({
               aria-label="Previous slide"
               disabled={progress < 0.01}
               onClick={() => move(-1)}
-              className="absolute left-0 top-1/2 flex size-14 -translate-y-1/2 items-center justify-center disabled:opacity-0 lg:left-12"
+              className={`absolute left-0 top-1/2 flex size-14 -translate-y-1/2 items-center justify-center disabled:opacity-0 lg:left-12 ${arrowClassName}`}
             >
               <Image
                 unoptimized
@@ -166,7 +181,7 @@ export function Carousel({
               aria-label="Next slide"
               disabled={progress > 0.99}
               onClick={() => move(1)}
-              className="absolute right-0 top-1/2 flex size-14 -translate-y-1/2 items-center justify-center disabled:opacity-0 lg:right-12"
+              className={`absolute right-0 top-1/2 flex size-14 -translate-y-1/2 items-center justify-center disabled:opacity-0 lg:right-12 ${arrowClassName}`}
             >
               <Image
                 unoptimized
