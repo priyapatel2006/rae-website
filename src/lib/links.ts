@@ -4,10 +4,10 @@ export const RESERVE_HREF = `mailto:${RESERVATIONS_EMAIL}`;
 /** Destination for pages that are not built yet. Replace as they ship. */
 export const PENDING_HREF = "#";
 
-/** Home page sections for now; point these at the pages as they are built. */
+/** Each page once it is built; until then its section on the home page. */
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Punakha", href: "/#punakha" },
+  { label: "Punakha", href: "/punakha" },
   { label: "The Hotel", href: "/#hotel" },
   { label: "Stay", href: "/#stay" },
   { label: "Experiences", href: "/#experiences" },

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Carousel } from "@/components/ui/carousel";
@@ -208,9 +209,9 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <a href={PENDING_HREF} className={`${banner} bg-black`}>
+          <Link href="/punakha" className={`${banner} bg-black`}>
             Discover Punakha
-          </a>
+          </Link>
         </section>
 
         <section
