@@ -269,7 +269,7 @@ export default function PunakhaPage() {
             />
           </div>
           <div className="mt-11 flex justify-center gap-5 lg:mt-11 lg:gap-[26px]">
-            <Link href="/#hotel" className={textLink}>
+            <Link href="/hotel" className={textLink}>
               Discover RAÉ
             </Link>
             <a href={RESERVE_HREF} className={textLink}>

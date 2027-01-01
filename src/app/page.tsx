@@ -245,12 +245,12 @@ export default function Home() {
                 deep rest, all held by warm Bhutanese hospitality.
               </p>
             </div>
-            <a
-              href={PENDING_HREF}
+            <Link
+              href="/hotel"
               className={`${textLink} mt-6 lg:mt-[25px] lg:w-fit lg:text-lg lg:leading-[25px] lg:opacity-70`}
             >
               Enter RAÉ
-            </a>
+            </Link>
           </div>
           <div className="mt-[39px] lg:mt-[97px]">
             <Carousel
