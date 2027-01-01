@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { NAV_LINKS, RESERVE_HREF } from "@/lib/links";
 import { withBase } from "@/lib/with-base";
@@ -66,9 +67,9 @@ export function SiteHeader() {
           className="hidden gap-5 font-heading text-sm font-light lg:flex xl:gap-7 xl:text-[15px] min-[90rem]:gap-10"
         >
           {NAV_LINKS.map(({ label, href }) => (
-            <a key={label} href={href} className="hover:underline">
+            <Link key={label} href={href} className="hover:underline">
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
         <a
@@ -108,9 +109,9 @@ export function SiteHeader() {
         className="absolute inset-x-0 bottom-0 hidden h-[61px] items-center justify-between bg-foreground/20 pl-[12.6%] pr-[9.9%] font-heading text-[15px] font-light lg:flex"
       >
         {NAV_LINKS.map(({ label, href }) => (
-          <a key={label} href={href} className="hover:underline">
+          <Link key={label} href={href} className="hover:underline">
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
 
@@ -134,9 +135,9 @@ export function SiteHeader() {
             className="flex flex-col items-center gap-6 font-heading text-lg font-light"
           >
             {NAV_LINKS.map(({ label, href }) => (
-              <a key={label} href={href} onClick={() => menu.current?.close()}>
+              <Link key={label} href={href} onClick={() => menu.current?.close()}>
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
           <a
