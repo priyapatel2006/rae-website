@@ -8,7 +8,7 @@ export const PENDING_HREF = "#";
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Punakha", href: "/punakha" },
-  { label: "The Hotel", href: "/#hotel" },
+  { label: "The Hotel", href: "/hotel" },
   { label: "Stay", href: "/#stay" },
   { label: "Experiences", href: "/#experiences" },
   { label: "Dining", href: "/#dining" },
