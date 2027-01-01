@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Photo } from "@/components/ui/photo";
 
 const PATHS = [
@@ -37,67 +37,167 @@ const PATHS = [
   },
 ];
 
+const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
+
+/**
+ * Rows scroll past a frame that stays in the middle of the screen. The line
+ * under each row wipes the frame from one photo to the next, and clicking a
+ * row opens it.
+ */
 export function ValleyPaths() {
+  const list = useRef<HTMLUListElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [reached, setReached] = useState(-1);
+  const [opened, setOpened] = useState<number | null>(null);
+
+  useEffect(() => {
+    const rows = list.current;
+    const view = frame.current;
+    if (!rows || !view) return;
+
+    const update = () => {
+      const { top, bottom, height } = view.getBoundingClientRect();
+      const last = rows.children.length - 1;
+      let current = 0;
+      let seen = -1;
+      Array.from(rows.children).forEach((row, index) => {
+        const box = row.getBoundingClientRect();
+        // Two pixels either side of the line leave a gap between photos.
+        const cutTop = index === 0 ? 0 : clamp(box.top + 2 - top, height);
+        const cutBottom =
+          index === last ? 0 : clamp(bottom - box.bottom + 2, height);
+        (view.children[index] as HTMLElement).style.clipPath =
+          `inset(${cutTop}px 0px ${cutBottom}px)`;
+        if (box.top <= top + height / 2) current = index;
+        if (box.bottom <= window.innerHeight) seen = index;
+      });
+      setActive(current);
+      setReached((before) => Math.max(before, seen));
+    };
+
+    const resize = new ResizeObserver(update);
+    resize.observe(rows);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
-    <>
-      <div className="relative h-[283px] lg:h-[35.8vw]">
-        {PATHS.map(({ title, src, mobileSrc, alt }, index) => (
-          <div
-            key={title}
-            aria-hidden={index !== active}
-            className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${
-              index === active ? "" : "opacity-0"
-            }`}
-          >
-            <Photo
-              src={src}
-              mobileSrc={mobileSrc}
-              alt={alt}
-              sizes="(min-width: 64rem) 100vw, 800px"
-            />
-          </div>
-        ))}
-      </div>
-      <ul className="mx-[6.2%] mt-3 lg:mx-[3.3%] lg:mt-[25px]">
-        {PATHS.map(({ title, text }, index) => {
-          const open = index === active;
+    <div className="relative mx-[6.2%] border-t border-foreground/45 lg:mx-[3.3%]">
+      <ul ref={list}>
+        {PATHS.map(({ title, text, src, mobileSrc, alt }, index) => {
+          const open = index === opened;
           return (
-            <li key={title} className="relative border-b border-foreground/45">
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={`path-${index}`}
-                  onClick={() => setActive(index)}
-                  className="flex h-[33px] w-full cursor-pointer items-center justify-between text-left text-[11px] font-bold uppercase lg:h-[54px] lg:pl-[13px] lg:text-[21px]"
-                >
-                  {title}
-                  {!open && (
-                    <span
-                      aria-hidden
-                      className="font-sans text-[11px] font-normal opacity-60 lg:text-[29px]"
-                    >
-                      +
-                    </span>
-                  )}
-                </button>
-              </h3>
-              <p
+            <li
+              key={title}
+              className="relative flex min-h-[max(190px,26svh)] flex-col justify-end border-b border-foreground/45 pb-4 lg:min-h-[max(300px,36svh)] lg:pb-5"
+            >
+              <div
                 id={`path-${index}`}
-                className={
-                  open
-                    ? "pb-3 text-[10px] leading-[13px] lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-[67.3%] lg:right-0 lg:flex lg:items-center lg:pb-0 lg:text-sm lg:leading-[17px] xl:text-base xl:leading-[20px]"
-                    : "hidden"
-                }
+                inert={!open}
+                className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out motion-reduce:transition-none ${
+                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+                }`}
               >
-                {text}
-              </p>
+                <div className="overflow-hidden">
+                  <div className="pb-6 pt-4 lg:flex lg:gap-[4%] lg:pb-10 lg:pt-5">
+                    <div className="relative aspect-[3/2] lg:aspect-[2/1] lg:w-[58%]">
+                      <Photo
+                        src={src}
+                        mobileSrc={mobileSrc}
+                        alt={alt}
+                        sizes="(min-width: 64rem) 90vw, 190vw"
+                      />
+                    </div>
+                    <p className="hidden flex-1 text-lg leading-[25px] lg:block">
+                      {text}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`max-w-[calc(100%-150px)] transition-opacity duration-500 motion-reduce:transition-none lg:flex lg:max-w-none lg:items-end lg:justify-between ${
+                  index === active || open ? "" : "opacity-60"
+                }`}
+              >
+                <h3 className="overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`path-${index}`}
+                    onClick={() => setOpened(open ? null : index)}
+                    className="cursor-pointer text-left text-[13px] font-bold uppercase leading-[18px] lg:text-2xl lg:leading-9"
+                  >
+                    {/* Rises from behind the edge as its row comes into view. */}
+                    <span
+                      className={`block transition-transform duration-700 ease-out motion-reduce:transition-none ${
+                        index <= reached ? "" : "translate-y-full"
+                      }`}
+                    >
+                      {title}
+                    </span>
+                  </button>
+                </h3>
+                <p
+                  className={`mt-1.5 text-[10px] leading-[13px] transition-opacity duration-500 lg:mt-0 lg:w-[30%] lg:pr-10 lg:text-sm lg:leading-[18px] xl:text-base xl:leading-5 ${
+                    open ? "lg:opacity-0" : ""
+                  }`}
+                >
+                  {text}
+                </p>
+              </div>
+              <span
+                aria-hidden
+                className={`absolute bottom-4 right-0 text-lg leading-none opacity-60 transition-transform duration-500 lg:bottom-5 lg:text-[29px] ${
+                  open ? "rotate-45" : ""
+                }`}
+              >
+                +
+              </span>
+              {/* Makes the whole row clickable; the button serves the keyboard. */}
+              <div
+                aria-hidden
+                onClick={() => setOpened(open ? null : index)}
+                className="absolute inset-0 cursor-pointer"
+              />
             </li>
           );
         })}
       </ul>
-    </>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-4 right-6 lg:inset-y-5 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
+      >
+        <div
+          className={`sticky top-[calc(50svh-55px)] size-[110px] border border-foreground/45 bg-background p-1 transition-opacity duration-500 lg:top-[calc(50svh-8.8vw)] lg:size-[17.6vw] ${
+            active === opened ? "opacity-0" : ""
+          }`}
+        >
+          <div ref={frame} className="relative size-full">
+            {PATHS.map(({ title, src, mobileSrc }, index) => (
+              <div
+                key={title}
+                className="absolute inset-0"
+                style={index > 0 ? { clipPath: "inset(100% 0 0)" } : undefined}
+              >
+                <Photo
+                  src={src}
+                  mobileSrc={mobileSrc}
+                  alt=""
+                  sizes="(min-width: 64rem) 50vw, 390px"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
