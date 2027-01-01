@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   NAV_LINKS,
   PENDING_HREF,
@@ -23,9 +24,9 @@ function LinkList({ links }: { links: { label: string; href: string }[] }) {
     <ul className={list}>
       {links.map(({ label, href }) => (
         <li key={label}>
-          <a href={href} className="hover:underline">
+          <Link href={href} className="hover:underline">
             {label}
-          </a>
+          </Link>
         </li>
       ))}
     </ul>
